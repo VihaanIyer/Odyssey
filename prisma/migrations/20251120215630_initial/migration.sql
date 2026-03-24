@@ -35,6 +35,7 @@ CREATE TABLE "TimeOffRequest" (
     "endDate" TIMESTAMP(3) NOT NULL,
     "comments" TEXT NOT NULL DEFAULT '',
     "approved" BOOLEAN NOT NULL DEFAULT false,
+    "status" TEXT NOT NULL DEFAULT 'pending',
     "otherLeaveType" TEXT NOT NULL DEFAULT '',
 
     CONSTRAINT "TimeOffRequest_pkey" PRIMARY KEY ("id")

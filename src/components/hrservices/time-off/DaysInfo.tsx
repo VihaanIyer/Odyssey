@@ -7,11 +7,11 @@ const DaysInfo = ({ stats }: { stats: TimeOffRequest[] }) => {
   };
 
   const pendingRequests = () => {
-    return stats.filter((stats) => !stats.approved).length;
+    return stats.filter((stats) => stats.status === "pending").length;
   };
 
   const daysTakenOff = () => {
-    const approved = stats.filter((stats) => stats.approved);
+    const approved = stats.filter((stats) => stats.status === "approved");
 
     const totalDays = approved.reduce((total, request) => {
       const start = new Date(request.startDate);

@@ -1,51 +1,120 @@
-import React from "react";
+"use client";
 
-const PendingTable: React.FC = () => {
+import { type TimeOffManageRequest } from "@/types";
+
+const formatDate = (date: string | Date): string => {
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "N/A";
+  }
+
+  return parsedDate.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: "UTC",
+  });
+};
+
+const getLeaveLabel = (request: TimeOffManageRequest) => {
+  return request.leaveType === "Other" ? request.otherLeaveType : request.leaveType;
+};
+
+interface PendingTableProps {
+  requests: TimeOffManageRequest[];
+  canManageRequests: boolean;
+  updatingRequestId: string | null;
+  onStatusChange: (requestId: string, status: "approved" | "rejected") => Promise<void>;
+}
+
+const PendingTable = ({
+  requests,
+  canManageRequests,
+  updatingRequestId,
+  onStatusChange,
+}: PendingTableProps) => {
   return (
-    <table className="mx-auto mt-2 border-collapse rounded-lg border border-gray-200 p-6 text-black shadow-lg">
-      <thead>
-        <tr>
-          <th className="border-b border-gray-200 bg-gray-100 px-4 py-2">Name</th>
-          <th className="border-b border-gray-200 bg-gray-100 px-4 py-2">Leave Type</th>
-          <th className="border-b border-gray-200 bg-gray-100 px-4 py-2">Date From</th>
-          <th className="border-b border-gray-200 bg-gray-100 px-4 py-2">Date To</th>
-          <th className="border-b border-gray-200 bg-gray-100 px-4 py-2">Additional Info</th>
-          <th className="border-b border-gray-200 bg-gray-100 px-4 py-2">Request Date</th>
-          <th className="border-b border-gray-200 bg-gray-100 px-4 py-2">Action</th>
-        </tr>
-      </thead>
-      <tbody>
-        {/* Sample row */}
-        <tr>
-          <td className="border-b border-gray-200 px-4 py-2">Marcus</td>
-          <td className="border-b border-gray-200 px-4 py-2">Annual Leave</td>
-          <td className="border-b border-gray-200 px-4 py-2">01/01/2024</td>
-          <td className="border-b border-gray-200 px-4 py-2">01/05/2024</td>
-          <td className="border-b border-gray-200 px-4 py-2">Family vacation</td>
-          <td className="border-b border-gray-200 px-4 py-2">12/29/2023</td>
-          <td className="border-b border-gray-200 px-4 py-2">yes or no</td>
-        </tr>
-        <tr>
-          <td className="border-b border-gray-200 px-4 py-2">Marcia</td>
-          <td className="border-b border-gray-200 px-4 py-2">Maternity Leave</td>
-          <td className="border-b border-gray-200 px-4 py-2">01/01/2024</td>
-          <td className="border-b border-gray-200 px-4 py-2">01/05/2024</td>
-          <td className="border-b border-gray-200 px-4 py-2">It&apos;s a Girl!</td>
-          <td className="border-b border-gray-200 px-4 py-2">12/29/2023</td>
-          <td className="border-b border-gray-200 px-4 py-2">yes or no</td>
-        </tr>
-        <tr>
-          <td className="border-b border-gray-200 px-4 py-2">Marc</td>
-          <td className="border-b border-gray-200 px-4 py-2">Sick Leave</td>
-          <td className="border-b border-gray-200 px-4 py-2">01/01/2024</td>
-          <td className="border-b border-gray-200 px-4 py-2">01/05/2024</td>
-          <td className="border-b border-gray-200 px-4 py-2">COVID-19</td>
-          <td className="border-b border-gray-200 px-4 py-2">12/29/2023</td>
-          <td className="border-b border-gray-200 px-4 py-2">yes or no</td>
-        </tr>
-        {/* Add more rows here */}
-      </tbody>
-    </table>
+    <div className="card h-full w-full border border-base-content/5 bg-base-100 shadow-xl">
+      <div className="card-body gap-5">
+        <div>
+          <p className="text-xs font-semibold tracking-wide text-base-content/70 uppercase">
+            Needs review
+          </p>
+          <h2 className="card-title text-2xl font-semibold">Pending Employee Requests</h2>
+        </div>
+
+        <div className="rounded-box border border-base-200">
+          <table className="table-compact table w-full">
+            <thead>
+              <tr className="bg-base-200 text-xs font-semibold tracking-wide text-base-content uppercase">
+                <th>Employee</th>
+                <th>Leave Type</th>
+                <th>Date From</th>
+                <th>Date To</th>
+                <th>Additional Info</th>
+                <th className="text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {requests.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-6 text-center text-base-content/60">
+                    No pending time off requests.
+                  </td>
+                </tr>
+              ) : (
+                requests.map((request) => {
+                  const isUpdating = updatingRequestId === request.id;
+
+                  return (
+                    <tr key={request.id} className="text-sm">
+                      <td className="align-top font-medium">{request.employeeName}</td>
+                      <td className="align-top">{getLeaveLabel(request)}</td>
+                      <td className="align-top whitespace-nowrap text-base-content/80">
+                        {formatDate(request.startDate)}
+                      </td>
+                      <td className="align-top whitespace-nowrap text-base-content/80">
+                        {formatDate(request.endDate)}
+                      </td>
+                      <td className="align-top break-words text-base-content/80">
+                        {request.comments || "—"}
+                      </td>
+                      <td className="align-top">
+                        {canManageRequests ? (
+                          <div className="flex flex-wrap justify-center gap-2">
+                            <button
+                              type="button"
+                              className="btn btn-xs btn-success"
+                              onClick={() => void onStatusChange(request.id, "approved")}
+                              disabled={isUpdating}
+                            >
+                              Approve
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-xs btn-outline btn-error"
+                              onClick={() => void onStatusChange(request.id, "rejected")}
+                              disabled={isUpdating}
+                            >
+                              Decline
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-xs font-medium tracking-wide text-base-content/60 uppercase">
+                            Read only
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   );
 };
 

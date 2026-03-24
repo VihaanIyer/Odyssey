@@ -49,6 +49,7 @@ model TimeOffRequest {
   endDate        DateTime
   comments       String       @default("")
   approved       Boolean      @default(false)
+  status         String       @default("pending")
   otherLeaveType String       @default("")
   UserMetadata   UserMetadata @relation(fields: [employeeId], references: [id])
 }

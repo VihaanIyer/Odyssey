@@ -1,39 +1,23 @@
-"use client";
-import React from "react";
-import ManageStatusTable from "@/components/hrservices/time-off/manage-requests/ManageStatusTable";
-import PendingTable from "@/components/hrservices/time-off/manage-requests/PendingTable";
-import Calendar from "react-calendar";
-import "react-calendar/dist/Calendar.css";
-type Value = Date | null | [Date | null, Date | null];
+import Error from "@/components/Error";
+import TimeOffRequestsPage from "@/components/hrservices/time-off/manage-requests/page";
+import { prisma } from "@/lib/prisma";
+import { userHasPermission } from "@/services";
+import { getUser } from "@/utils/supabase/server";
 
-export default function TimeOffRequests() {
-  const [date, setDate] = React.useState(new Date());
+export default async function ManageRequestsRoute() {
+  const user = (await getUser())!;
 
-  const onChange = (newDate: Value) => {
-    setDate(newDate as Date);
-    // Handle date change, e.g., fetch time-off requests for the selected date
-  };
+  const userMetadata = await prisma.userMetadata.findUnique({
+    where: { id: user.id },
+  });
 
-  return (
-    <div className="flex">
-      <div className="flex-1 p-4">
-        <h1>Calendar</h1>
-        <Calendar
-          onChange={onChange}
-          value={date}
-          // Additional props can go here to customize the calendar
-        />
-      </div>
-      <div className="flex-1 p-4">
-        <div className="mt-5">
-          <h1 className="text-xl">Pending Employee Requests</h1>
-          <PendingTable />
-        </div>
-        <div className="mt-5">
-          <h1 className="text-xl">Approved Employee Requests</h1>
-          <ManageStatusTable />
-        </div>
-      </div>
-    </div>
-  );
+  if (!userMetadata) {
+    return <Error message={`User not found, please try again!\n`} />;
+  }
+
+  if (!userHasPermission(userMetadata, "view_all_time_off")) {
+    return <Error message="You do not have access to view all time off requests." />;
+  }
+
+  return <TimeOffRequestsPage userMetadata={userMetadata} />;
 }

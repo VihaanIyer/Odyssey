@@ -16,6 +16,7 @@ export function getUserRole(userMetadata: UserMetadata | null): UserRole {
   if (!userMetadata) return "employee";
   if (userMetadata.is_admin) return "admin";
   if (userMetadata.is_hr) return "hr";
+  if (userMetadata.position.trim().toLowerCase() === "manager") return "manager";
   return "employee";
 }
 

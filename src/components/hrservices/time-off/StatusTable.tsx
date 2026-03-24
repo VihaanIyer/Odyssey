@@ -1,6 +1,12 @@
 import React from "react";
 import { type TimeOffRequest } from "./TimeOffForm";
 
+const statusBadgeClass: Record<TimeOffRequest["status"], string> = {
+  approved: "badge-outline badge-success",
+  pending: "badge-outline badge-warning",
+  rejected: "badge-outline badge-error",
+};
+
 const formatDate = (date: Date): string => {
   if (!(date instanceof Date) || isNaN(date.getTime())) {
     return "N/A";
@@ -60,13 +66,9 @@ const StatusTable = ({ requests }: { requests: TimeOffRequest[] }) => {
                       </td>
                       <td className="text-center align-top">
                         <span
-                          className={`badge ${
-                            request.approved
-                              ? "badge-outline badge-success"
-                              : "badge-outline badge-warning"
-                          }`}
+                          className={`badge ${statusBadgeClass[request.status]}`}
                         >
-                          {request.approved ? "Approved" : "Pending"}
+                          {request.status}
                         </span>
                       </td>
                     </tr>

@@ -7,7 +7,7 @@
  * - employee: Standard employee access (is_admin: false, is_hr: false)
  */
 
-export type UserRole = "admin" | "hr" | "employee";
+export type UserRole = "admin" | "hr" | "manager" | "employee";
 
 export type Permission =
   | "manage_evaluations"
@@ -36,5 +36,5 @@ export const PERMISSION_ROLES: Record<Permission, UserRole[]> = {
   manage_documents: ["admin"],
   upload_documents: ["admin", "hr"],
   approve_time_off: ["admin", "hr"],
-  view_all_time_off: ["admin", "hr"],
+  view_all_time_off: ["admin", "hr", "manager"],
 };

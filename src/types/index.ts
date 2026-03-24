@@ -25,9 +25,11 @@ export type {
 export type {
   LeaveType,
   TimeOffRequest,
+  TimeOffRequestStatus,
   TimeOffFormData,
   TimeOffSubmission,
   DaysInfo,
+  TimeOffManageRequest,
 } from "./time-off";
 
 // Document types

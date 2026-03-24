@@ -3,6 +3,7 @@
  */
 
 export type LeaveType = "vacation" | "sick" | "personal" | "bereavement" | "jury_duty" | "other";
+export type TimeOffRequestStatus = "pending" | "approved" | "rejected";
 
 export interface TimeOffRequest {
   id: string;
@@ -12,6 +13,7 @@ export interface TimeOffRequest {
   endDate: string | Date;
   comments: string;
   approved: boolean;
+  status: TimeOffRequestStatus;
   otherLeaveType: string;
 }
 
@@ -30,6 +32,11 @@ export interface TimeOffSubmission {
   endDate: string;
   comments: string;
   otherLeaveType?: string;
+}
+
+export interface TimeOffManageRequest extends TimeOffRequest {
+  employeeName: string;
+  requestedAt: string | Date;
 }
 
 export interface DaysInfo {

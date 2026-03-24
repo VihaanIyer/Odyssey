@@ -1,4 +1,5 @@
 import { SubmitTimeOff, type SubmitTimeOffRequest } from "@/app/api/time-off-req";
+import type { TimeOffRequestStatus } from "@/types";
 import { type Dispatch, type SetStateAction, useState } from "react";
 
 export interface FormData {
@@ -8,6 +9,7 @@ export interface FormData {
   endDate: Date;
   comments: string;
   approved: boolean;
+  status: TimeOffRequestStatus;
 }
 
 export type TimeOffRequest = FormData & {
@@ -60,6 +62,7 @@ const TimeOffForm = ({
     endDate: "",
     comments: "",
     approved: false,
+    status: "pending",
   });
 
   const [showOtherLeaveTypeField, setShowOtherLeaveTypeField] = useState<boolean>(false);
@@ -143,6 +146,7 @@ const TimeOffForm = ({
           endDate: "",
           comments: "",
           approved: false,
+          status: "pending",
         });
         setCharacterCount(0);
       } catch (e) {
